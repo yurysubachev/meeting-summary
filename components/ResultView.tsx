@@ -129,7 +129,7 @@ export function ResultView({
       </div>
 
       <article className="rounded-2xl border border-line bg-card p-5 shadow-[0_12px_32px_-24px_rgba(43,38,32,0.35)] sm:p-6">
-        <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-accent">
+        <h2 className="font-serif text-[17px] font-bold leading-none text-accent">
           Резюме встречи
         </h2>
         <p className="mt-3 text-pretty text-[15px] leading-[1.7] text-ink sm:text-base">{result.summary}</p>
@@ -137,7 +137,7 @@ export function ResultView({
 
       <article className="rounded-2xl border border-line bg-card p-5 shadow-[0_12px_32px_-24px_rgba(43,38,32,0.35)] sm:p-6">
         <div className="flex items-center gap-2">
-          <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-accent">
+          <h2 className="font-serif text-[17px] font-bold leading-none text-accent">
             Задачи
           </h2>
           {result.tasks.length > 0 && (

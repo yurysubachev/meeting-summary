@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
+/* Палитра «книжная страница»: теплый светло-желтый фон, кремовые карточки,
+   терракотовый акцент, темные чернила. */
 @theme inline {
-  --color-paper: #f4eee4;
-  --color-card: #fffdf8;
-  --color-ink: #2b2620;
-  --color-muted: #6b6156;
-  --color-line: #e5dccb;
-  --color-accent: #9a4a2b;
+  --color-paper: #f9f0d8;
+  --color-card: #fffdf4;
+  --color-ink: #2f2718;
+  --color-muted: #6b5d3f;
+  --color-line: #e7dbb8;
+  --color-accent: #9c4a20;
   --font-sans: var(--font-golos), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-pt-serif), Georgia, "Times New Roman", serif;
 }
 
 :root {
@@ -15,11 +18,13 @@
 }
 
 body {
-  background: var(--color-paper);
+  background-color: var(--color-paper);
+  background-image: radial-gradient(1200px 600px at 15% -10%, rgba(255, 251, 232, 0.95), transparent 62%);
+  background-repeat: no-repeat;
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 ::selection {
-  background: rgba(154, 74, 43, 0.18);
+  background: rgba(156, 74, 32, 0.18);
 }

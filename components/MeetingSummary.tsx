@@ -207,7 +207,7 @@ export function MeetingSummary({ maxChars }: { maxChars: number }) {
             placeholder="Например: Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму."
             aria-invalid={inputError ? true : undefined}
             aria-describedby="transcript-meta"
-            className="min-h-[190px] w-full resize-y rounded-xl border border-[#b9ab95] bg-white px-4 py-3.5 text-[15px] leading-relaxed text-ink outline-none transition placeholder:text-[#7f7467] focus:border-accent/60 focus:ring-4 focus:ring-accent/10"
+            className="min-h-[190px] w-full resize-y rounded-xl border border-[#b9a97f] bg-[#fffdf6] px-4 py-3.5 text-[15px] leading-relaxed text-ink outline-none transition placeholder:text-[#7a6c48] focus:border-accent/60 focus:ring-4 focus:ring-accent/10"
           />
 
           <div id="transcript-meta" className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] text-muted">
@@ -240,7 +240,7 @@ export function MeetingSummary({ maxChars }: { maxChars: number }) {
             <button
               type="submit"
               disabled={isLoading || isOverLimit}
-              className="inline-flex min-w-[190px] items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-[15px] font-medium text-[#fbf7f0] transition hover:bg-[#3a332b] disabled:cursor-not-allowed disabled:opacity-55"
+              className="inline-flex min-w-[190px] items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-[15px] font-medium text-[#fbf7f0] transition hover:bg-[#443a26] disabled:cursor-not-allowed disabled:opacity-55"
             >
               {isLoading ? (
                 <>
@@ -267,7 +267,7 @@ export function MeetingSummary({ maxChars }: { maxChars: number }) {
           <button
             type="button"
             onClick={retry}
-            className="mt-4 inline-flex items-center justify-center rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-[#fbf7f0] transition hover:bg-[#3a332b]"
+            className="mt-4 inline-flex items-center justify-center rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-[#fbf7f0] transition hover:bg-[#443a26]"
           >
             Повторить
           </button>
