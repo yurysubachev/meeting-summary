@@ -6,7 +6,7 @@ import { validateInput } from "@/lib/validate";
 
 export const maxDuration = 100;
 
-/** IP клиента: за Caddy приходит X-Forwarded-For, в dev – заглушка. */
+/** IP клиента: за обратным прокси приходит X-Forwarded-For, в dev – заглушка. */
 function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   const first = forwarded?.split(",")[0]?.trim();

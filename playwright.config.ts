@@ -13,7 +13,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // Прод-сборка: проверяем то же, что поедет на сервер.
+    // Прод-сборка: проверяем то же, что пойдет в работу.
     command: `npm run build && npm run start -- -H 127.0.0.1 -p ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: true,
