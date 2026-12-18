@@ -154,9 +154,9 @@ test("слишком длинный текст: кнопка блокирует�
   });
 
   await openApp(page);
-  await page.locator("#transcript").fill("а".repeat(50_001));
+  await page.locator("#transcript").fill("а".repeat(2_001));
 
-  await expect(page.getByText("50 001 / 50 000 знаков")).toBeVisible();
+  await expect(page.getByText("2 001 / 2 000 знаков")).toBeVisible();
   await expect(page.getByRole("button", { name: "Сделать резюме" })).toBeDisabled();
   expect(apiRequests).toHaveLength(0);
 });

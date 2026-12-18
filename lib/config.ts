@@ -25,7 +25,7 @@ export type LlmConfig = {
 };
 
 export const DEFAULT_LIMITS: Limits = {
-  maxChars: 50_000,
+  maxChars: 2_000,
   perMinute: 5,
   perHour: 30,
   perDay: 200,
