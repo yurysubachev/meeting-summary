@@ -200,3 +200,35 @@ test("кнопки примеров подставляют свои тексты
   await page.getByRole("button", { name: "Пример без задач" }).click();
   await expect(page.locator("#transcript")).toHaveValue(/кофе-брейка\.$/);
 });
+
+test("HTML из ответа модели показывается текстом и не выполняется", async ({ page }) => {
+  await page.route("**/api/summarize", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        summary: '<img src=x onerror="window.__xss=1"> и <b>жирный</b>',
+        tasks: [
+          {
+            title: '<script>window.__xss=2</script>Сделать отчет',
+            assignee: '<svg onload="window.__xss=3">Аня',
+            due: '<img src=x onerror="window.__xss=4">к среде',
+          },
+        ],
+      }),
+    }),
+  );
+
+  await openApp(page);
+  await page.locator("#transcript").fill("Аня сделает отчет к среде.");
+  await page.getByRole("button", { name: "Сделать резюме" }).click();
+  await expect(page.getByText("Готово")).toBeVisible();
+
+  // Разметка из ответа видна как обычный текст.
+  await expect(page.getByText("жирный", { exact: false })).toBeVisible();
+  await expect(page.getByText("window.__xss=2", { exact: false })).toBeVisible();
+
+  // И не превратилась в элементы DOM и не выполнилась.
+  expect(await page.locator('img[src="x"], svg[onload], b').count()).toBe(0);
+  expect(await page.evaluate(() => (globalThis as { __xss?: number }).__xss)).toBeUndefined();
+});
