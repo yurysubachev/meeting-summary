@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { plural } from "@/lib/plural";
+import { groupTasksByAssignee, type TaskGroup } from "@/lib/tasks";
 import type { SummaryResult, SummaryTask } from "@/lib/validate";
 
 type CopyState = "idle" | "copied" | "failed";
@@ -9,18 +11,23 @@ function capitalizeFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Текст для буфера обмена: резюме и задачи в простом виде. */
+/** Текст для буфера обмена: резюме и задачи, сгруппированные по исполнителям. */
 export function resultToText(result: SummaryResult): string {
   const lines: string[] = ["Резюме встречи", result.summary, "", "Задачи"];
 
-  if (result.tasks.length === 0) {
+  const groups = groupTasksByAssignee(result.tasks);
+
+  if (groups.length === 0) {
     lines.push("На встрече задачи не обсуждались.");
   } else {
-    for (const task of result.tasks) {
-      const owner = task.assignee ? `${task.assignee}: ` : "";
-      const due = task.due ? ` (срок: ${task.due})` : "";
-      lines.push(`– ${owner}${capitalizeFirst(task.title)}${due}`);
-    }
+    groups.forEach((group, groupIndex) => {
+      if (groupIndex > 0) lines.push("");
+      lines.push(group.assignee ?? "Без ответственного");
+      for (const task of group.tasks) {
+        const due = task.due ? ` (срок: ${task.due})` : "";
+        lines.push(`– ${capitalizeFirst(task.title)}${due}`);
+      }
+    });
   }
 
   return lines.join("\n");
@@ -28,7 +35,7 @@ export function resultToText(result: SummaryResult): string {
 
 function PersonIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5">
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
       <circle cx="8" cy="5" r="2.6" stroke="currentColor" strokeWidth="1.4" />
       <path
         d="M3.2 13.4c.6-2.3 2.5-3.6 4.8-3.6s4.2 1.3 4.8 3.6"
@@ -60,22 +67,47 @@ function Chip({ icon, children }: { icon: React.ReactNode; children: React.React
 
 function TaskRow({ task }: { task: SummaryTask }) {
   return (
-    <li className="flex gap-3">
+    <li className="flex gap-2.5">
       <span
         aria-hidden
         className="mt-[7px] size-2.5 shrink-0 rounded-full border-2 border-accent"
       />
       <div className="min-w-0">
         <p className="text-[15px] leading-snug text-ink">{capitalizeFirst(task.title)}</p>
-        {(task.assignee || task.due) && (
+        {task.due && (
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {task.assignee && (
-              <Chip icon={<PersonIcon />}>{task.assignee}</Chip>
-            )}
-            {task.due && <Chip icon={<CalendarIcon />}>{task.due}</Chip>}
+            <Chip icon={<CalendarIcon />}>{task.due}</Chip>
           </div>
         )}
       </div>
+    </li>
+  );
+}
+
+function TaskGroupBlock({ group }: { group: TaskGroup }) {
+  return (
+    <li>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        {group.assignee ? (
+          <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+            <span className="text-accent">
+              <PersonIcon />
+            </span>
+            {group.assignee}
+          </span>
+        ) : (
+          <span className="text-[14px] font-medium text-muted">Без ответственного</span>
+        )}
+        <span className="text-[12.5px] text-muted">
+          {group.tasks.length} {plural(group.tasks.length, ["задача", "задачи", "задач"])}
+        </span>
+      </div>
+
+      <ul className="mt-2.5 ml-1 space-y-2.5 border-l-2 border-line pl-4">
+        {group.tasks.map((task, index) => (
+          <TaskRow key={`${index}-${task.title}`} task={task} />
+        ))}
+      </ul>
     </li>
   );
 }
@@ -88,6 +120,7 @@ export function ResultView({
   onReset: () => void;
 }) {
   const [copyState, setCopyState] = useState<CopyState>("idle");
+  const groups = groupTasksByAssignee(result.tasks);
 
   async function copyResult() {
     try {
@@ -147,14 +180,14 @@ export function ResultView({
           )}
         </div>
 
-        {result.tasks.length === 0 ? (
+        {groups.length === 0 ? (
           <p className="mt-3 text-[15px] leading-relaxed text-muted">
             На встрече задачи не обсуждались.
           </p>
         ) : (
-          <ul className="mt-4 space-y-4">
-            {result.tasks.map((task, index) => (
-              <TaskRow key={`${index}-${task.title}`} task={task} />
+          <ul className="mt-5 space-y-6">
+            {groups.map((group) => (
+              <TaskGroupBlock key={group.assignee ?? "__unassigned"} group={group} />
             ))}
           </ul>
         )}

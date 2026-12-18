@@ -22,16 +22,16 @@ export default async function Home() {
           <br className="hidden sm:block" />
           получите резюме и задачи
         </h1>
-        <p className="mt-4 max-w-[570px] text-pretty text-[15px] leading-relaxed text-muted sm:text-base">
-          Приложение прочитает текст встречи, выделит главное и выпишет задачи. Ответственных
-          и сроки укажет, только если их назвали в разговоре.
+        <p className="mt-4 max-w-[600px] text-pretty text-[15px] leading-relaxed text-muted sm:text-base">
+          Я за секунды проанализирую текст встречи, выделю главное, выпишу задачи и отмечу
+          ответственных исполнителей. Если в разговоре будут упомянуты сроки, то их тоже покажу.
         </p>
       </header>
 
       <MeetingSummary maxChars={maxChars} />
 
       <footer className="mt-12 text-pretty text-[13px] leading-relaxed text-muted">
-        «Кратко и точка» · текст обрабатывает языковая модель DeepSeek. Не отправляйте сюда
+        «Кратко и точка» · Текст обрабатывает языковая модель DeepSeek. Не отправляйте сюда
         персональные данные и коммерческие тайны.
       </footer>
     </main>

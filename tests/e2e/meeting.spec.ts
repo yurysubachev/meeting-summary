@@ -72,8 +72,11 @@ test("успешный сценарий: резюме и задачи с отв�
   await expect(page.getByText("Команда договорилась выпустить первую версию в пятницу.")).toBeVisible();
   await expect(page.getByText("Подготовить макет")).toBeVisible();
   await expect(page.getByText("Проверить форму")).toBeVisible();
-  await expect(page.getByText("Аня", { exact: true })).toBeVisible();
-  await expect(page.getByText("Борис", { exact: true })).toBeVisible();
+
+  // Исполнитель показан один раз – в заголовке своей группы; у каждого по одной задаче.
+  await expect(page.getByText("Аня", { exact: true })).toHaveCount(1);
+  await expect(page.getByText("Борис", { exact: true })).toHaveCount(1);
+  await expect(page.getByText("1 задача", { exact: true })).toHaveCount(2);
 
   // Пятница – дата релиза, а не срок задачи: бейджей срока быть не должно.
   await expect(page.getByText("пятница", { exact: true })).toHaveCount(0);
@@ -159,4 +162,29 @@ test("слишком длинный текст: кнопка блокирует�
   await expect(page.getByText("2 001 / 2 000 знаков")).toBeVisible();
   await expect(page.getByRole("button", { name: "Сделать резюме" })).toBeDisabled();
   expect(apiRequests).toHaveLength(0);
+});
+
+test("непонятный текст: «Мне непонятен ваш текст.» и кнопка «Повторить»", async ({ page }) => {
+  await page.route("**/api/summarize", (route) =>
+    route.fulfill({
+      status: 502,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "LLM_BAD_OUTPUT",
+          message: "Пожалуйста, проверьте, что это действительно реальный текст и попробуйте еще раз.",
+        },
+      }),
+    }),
+  );
+
+  await openApp(page);
+  await page.locator("#transcript").fill("ааа аааа а");
+  await page.getByRole("button", { name: "Сделать резюме" }).click();
+
+  await expect(page.getByText("Мне непонятен ваш текст.")).toBeVisible();
+  await expect(
+    page.getByText("Пожалуйста, проверьте, что это действительно реальный текст и попробуйте еще раз."),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
 });

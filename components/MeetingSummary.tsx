@@ -26,7 +26,14 @@ const MESSAGES = {
 };
 
 /** Ошибка с текстом для пользователя (ответ сервера или проверка ответа). */
-class ApiError extends Error {}
+class ApiError extends Error {
+  readonly code: string | null;
+
+  constructor(message: string, code: string | null = null) {
+    super(message);
+    this.code = code;
+  }
+}
 
 function Spinner() {
   return (
@@ -62,7 +69,7 @@ export function MeetingSummary({ maxChars }: { maxChars: number }) {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<SummaryResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ code: string | null; message: string } | null>(null);
   const [inputError, setInputError] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
 
@@ -101,30 +108,31 @@ export function MeetingSummary({ maxChars }: { maxChars: number }) {
       const payload: unknown = await response.json().catch(() => null);
 
       if (!response.ok) {
-        const serverMessage = (payload as { error?: { message?: unknown } } | null)?.error?.message;
-        throw new ApiError(
-          typeof serverMessage === "string" && serverMessage !== ""
-            ? serverMessage
-            : MESSAGES.fallback,
-        );
+        const serverError = (payload as { error?: { code?: unknown; message?: unknown } } | null)?.error;
+        const message =
+          typeof serverError?.message === "string" && serverError.message !== ""
+            ? serverError.message
+            : MESSAGES.fallback;
+        const code = typeof serverError?.code === "string" ? serverError.code : null;
+        throw new ApiError(message, code);
       }
 
       const data = payload as Partial<SummaryResult> | null;
       if (!data || typeof data.summary !== "string" || !Array.isArray(data.tasks)) {
-        throw new ApiError(MESSAGES.fallback);
+        throw new ApiError(MESSAGES.fallback, null);
       }
 
       setResult({ summary: data.summary, tasks: data.tasks });
       setStatus("success");
     } catch (caught) {
       if (caught instanceof ApiError) {
-        setError(caught.message);
+        setError({ code: caught.code, message: caught.message });
       } else if (caught instanceof DOMException && caught.name === "AbortError") {
-        setError(MESSAGES.timeout);
+        setError({ code: "TIMEOUT", message: MESSAGES.timeout });
       } else if (caught instanceof TypeError) {
-        setError(MESSAGES.network);
+        setError({ code: "NETWORK", message: MESSAGES.network });
       } else {
-        setError(MESSAGES.fallback);
+        setError({ code: null, message: MESSAGES.fallback });
       }
       setStatus("error");
     } finally {
@@ -256,11 +264,15 @@ export function MeetingSummary({ maxChars }: { maxChars: number }) {
 
       {status === "error" && error && (
         <div role="alert" className="mt-6 rounded-2xl border border-[#e8c3b8] bg-[#fcf1ed] p-5 sm:p-6">
-          <p className="text-[15px] font-medium text-[#8d2f1c]">Не получилось обработать текст</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#7a4032]">{error}</p>
-          <p className="mt-3 text-[13px] text-[#7a4032]/75">
-            Текст в поле сохранен – ничего не потерялось.
+          <p className="text-[15px] font-medium text-[#8d2f1c]">
+            {error.code === "LLM_BAD_OUTPUT" ? "Мне непонятен ваш текст." : "Не получилось обработать текст"}
           </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#7a4032]">{error.message}</p>
+          {error.code !== "LLM_BAD_OUTPUT" && (
+            <p className="mt-3 text-[13px] text-[#7a4032]/75">
+              Текст в поле сохранен – ничего не потерялось.
+            </p>
+          )}
           <button
             type="button"
             onClick={retry}
