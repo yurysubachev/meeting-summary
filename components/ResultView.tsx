@@ -1,0 +1,164 @@
+"use client";
+
+import { useState } from "react";
+import type { SummaryResult, SummaryTask } from "@/lib/validate";
+
+type CopyState = "idle" | "copied" | "failed";
+
+function capitalizeFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Текст для буфера обмена: резюме и задачи в простом виде. */
+export function resultToText(result: SummaryResult): string {
+  const lines: string[] = ["Резюме встречи", result.summary, "", "Задачи"];
+
+  if (result.tasks.length === 0) {
+    lines.push("На встрече задачи не обсуждались.");
+  } else {
+    for (const task of result.tasks) {
+      const owner = task.assignee ? `${task.assignee}: ` : "";
+      const due = task.due ? ` (срок: ${task.due})` : "";
+      lines.push(`– ${owner}${capitalizeFirst(task.title)}${due}`);
+    }
+  }
+
+  return lines.join("\n");
+}
+
+function PersonIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5">
+      <circle cx="8" cy="5" r="2.6" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M3.2 13.4c.6-2.3 2.5-3.6 4.8-3.6s4.2 1.3 4.8 3.6"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5">
+      <rect x="2.2" y="3.4" width="11.6" height="10.2" rx="2" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M2.2 6.6h11.6M5.4 2.2v2.4M10.6 2.2v2.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Chip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-line bg-paper/70 px-2 py-0.5 text-[12.5px] text-muted">
+      {icon}
+      {children}
+    </span>
+  );
+}
+
+function TaskRow({ task }: { task: SummaryTask }) {
+  return (
+    <li className="flex gap-3">
+      <span
+        aria-hidden
+        className="mt-[7px] size-2.5 shrink-0 rounded-full border-2 border-accent"
+      />
+      <div className="min-w-0">
+        <p className="text-[15px] leading-snug text-ink">{capitalizeFirst(task.title)}</p>
+        {(task.assignee || task.due) && (
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {task.assignee && (
+              <Chip icon={<PersonIcon />}>{task.assignee}</Chip>
+            )}
+            {task.due && <Chip icon={<CalendarIcon />}>{task.due}</Chip>}
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function ResultView({
+  result,
+  onReset,
+}: {
+  result: SummaryResult;
+  onReset: () => void;
+}) {
+  const [copyState, setCopyState] = useState<CopyState>("idle");
+
+  async function copyResult() {
+    try {
+      await navigator.clipboard.writeText(resultToText(result));
+      setCopyState("copied");
+      setTimeout(() => setCopyState("idle"), 2000);
+    } catch {
+      setCopyState("failed");
+      setTimeout(() => setCopyState("idle"), 3000);
+    }
+  }
+
+  return (
+    <div className="mt-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium text-muted" role="status">
+          Готово
+        </p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={copyResult}
+            className="rounded-lg border border-line bg-card px-3 py-1.5 text-[13px] text-ink transition hover:border-accent/40 hover:text-accent"
+          >
+            {copyState === "copied"
+              ? "Скопировано"
+              : copyState === "failed"
+                ? "Не удалось скопировать"
+                : "Скопировать"}
+          </button>
+          <button
+            type="button"
+            onClick={onReset}
+            className="rounded-lg border border-line bg-card px-3 py-1.5 text-[13px] text-ink transition hover:border-accent/40 hover:text-accent"
+          >
+            Очистить
+          </button>
+        </div>
+      </div>
+
+      <article className="rounded-2xl border border-line bg-card p-5 shadow-[0_12px_32px_-24px_rgba(43,38,32,0.35)] sm:p-6">
+        <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-accent">
+          Резюме встречи
+        </h2>
+        <p className="mt-3 text-pretty text-[15px] leading-[1.7] text-ink sm:text-base">{result.summary}</p>
+      </article>
+
+      <article className="rounded-2xl border border-line bg-card p-5 shadow-[0_12px_32px_-24px_rgba(43,38,32,0.35)] sm:p-6">
+        <div className="flex items-center gap-2">
+          <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-accent">
+            Задачи
+          </h2>
+          {result.tasks.length > 0 && (
+            <span className="rounded-full bg-paper px-2 py-0.5 text-xs text-muted">
+              {result.tasks.length}
+            </span>
+          )}
+        </div>
+
+        {result.tasks.length === 0 ? (
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">
+            На встрече задачи не обсуждались.
+          </p>
+        ) : (
+          <ul className="mt-4 space-y-4">
+            {result.tasks.map((task, index) => (
+              <TaskRow key={`${index}-${task.title}`} task={task} />
+            ))}
+          </ul>
+        )}
+      </article>
+    </div>
+  );
+}
