@@ -1,7 +1,14 @@
+import { connection } from "next/server";
 import { MeetingSummary } from "@/components/MeetingSummary";
 import { readLimits } from "@/lib/config";
 
-export default function Home() {
+// Страница читает лимит длины из окружения на каждый запрос (см. connection() ниже),
+// поэтому она динамическая: prerender блокируется сознательно.
+export const instant = false;
+
+export default async function Home() {
+  // Лимит длины читаем на каждый запрос из окружения, а не один раз при сборке.
+  await connection();
   const { maxChars } = readLimits();
 
   return (

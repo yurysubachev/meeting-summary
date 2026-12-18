@@ -1,0 +1,22 @@
+# Запуск на VPS2: контейнер слушает только localhost, наружу - через общий Caddy
+# (контейнер proxy-caddy-1 в сети edge).
+services:
+  meeting-summary:
+    build: .
+    image: meeting-summary:latest
+    container_name: meeting-summary
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - TZ=Asia/Yekaterinburg
+    ports:
+      - "127.0.0.1:3100:3000"
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true
