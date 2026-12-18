@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ResultView } from "@/components/ResultView";
 import { EXAMPLE_TEXTS } from "@/lib/examples";
+import { formatCount, formatCountWithUnit } from "@/lib/plural";
 import type { SummaryResult } from "@/lib/validate";
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -17,8 +18,8 @@ const CLIENT_TIMEOUT_MS = 120_000;
 
 const MESSAGES = {
   empty: "Введите текст встречи – поле пустое.",
-  tooLong: (length: string, max: string) =>
-    `Текст длиннее допустимого объема: ${length} знаков при лимите ${max}. Сократите расшифровку.`,
+  tooLong: (length: number, max: number) =>
+    `Текст длиннее допустимого объема: ${formatCountWithUnit(length, ["знак", "знака", "знаков"])} при лимите ${formatCount(max)}. Сократите расшифровку.`,
   timeout: "Сервер не ответил за две минуты. Попробуйте еще раз.",
   network: "Не удалось связаться с сервером. Проверьте подключение и попробуйте еще раз.",
   fallback: "Не получилось обработать текст. Попробуйте еще раз.",
@@ -26,10 +27,6 @@ const MESSAGES = {
 
 /** Ошибка с текстом для пользователя (ответ сервера или проверка ответа). */
 class ApiError extends Error {}
-
-function formatCount(value: number): string {
-  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-}
 
 function Spinner() {
   return (
@@ -150,7 +147,7 @@ export function MeetingSummary({ maxChars }: { maxChars: number }) {
     }
 
     if (trimmed.length > maxChars) {
-      setInputError(MESSAGES.tooLong(formatCount(trimmed.length), formatCount(maxChars)));
+      setInputError(MESSAGES.tooLong(trimmed.length, maxChars));
       textareaRef.current?.focus();
       return;
     }

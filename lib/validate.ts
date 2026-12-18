@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Limits } from "./config";
 import { AppError } from "./errors";
+import { formatCount, formatCountWithUnit } from "./plural";
 
 export type SummaryTask = {
   title: string;
@@ -64,7 +65,7 @@ export function validateInput(body: unknown, limits: Limits): string {
     throw new AppError(
       "TOO_LONG",
       400,
-      `Текст длиннее допустимого объема: ${trimmed.length.toLocaleString("ru-RU")} знаков при лимите ${limits.maxChars.toLocaleString("ru-RU")}. Сократите расшифровку.`,
+      `Текст длиннее допустимого объема: ${formatCountWithUnit(trimmed.length, ["знак", "знака", "знаков"])} при лимите ${formatCount(limits.maxChars)}. Сократите расшифровку.`,
     );
   }
 
