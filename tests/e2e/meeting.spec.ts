@@ -188,3 +188,15 @@ test("непонятный текст: «Мне непонятен ваш тек
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
 });
+
+test("кнопки примеров подставляют свои тексты", async ({ page }) => {
+  await openApp(page);
+
+  await page.getByRole("button", { name: "Пример с группировкой задач" }).click();
+  await expect(page.locator("#transcript")).toHaveValue(
+    "Договорились выпустить первую версию сервиса в пятницу. Аня напишет текст и подготовит макет, Борис тоже допишет текст и проверит форму, чтобы все работало четко.",
+  );
+
+  await page.getByRole("button", { name: "Пример без задач" }).click();
+  await expect(page.locator("#transcript")).toHaveValue(/кофе-брейка\.$/);
+});
